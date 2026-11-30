@@ -1,162 +1,288 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serie de Fibonacci — Cuaderno interactivo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <!-- Decoración suave de fondo -->
-  <div class="fondo-decoracion" aria-hidden="true">
-    <div class="luz luz-1"></div>
-    <div class="luz luz-2"></div>
-    <svg class="espiral-fondo" viewBox="0 0 220 140" fill="none">
-      <path d="M135 85 A5 5 0 0 0 130 90 A5 5 0 0 0 135 95 A10 10 0 0 0 145 85 A15 15 0 0 0 130 70 A25 25 0 0 0 105 95 A40 40 0 0 0 145 135 A65 65 0 0 0 210 70 A105 105 0 0 0 105 -35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 5"/>
-    </svg>
-  </div>
-
-  <main class="contenedor">
-    <div class="barra-superior">
-      <button type="button" id="boton-tema" class="boton-tema" aria-label="Cambiar modo de luz">
-        <span id="tema-icono" aria-hidden="true">🌙</span>
-        <span id="tema-texto">Modo noche</span>
-      </button>
-    </div>
-
-    <header class="encabezado">
-      <div class="emblema-espiral" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none">
-          <rect x="6" y="10" width="36" height="28" rx="6" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
-          <path d="M27 25 A2 2 0 0 0 25 27 A2 2 0 0 0 27 29 A4 4 0 0 0 31 25 A6 6 0 0 0 25 19 A10 10 0 0 0 15 29 A16 16 0 0 0 31 45" transform="translate(-1 -6) scale(0.85)" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h1>Serie de Fibonacci</h1>
-    </header>
-
-    <section class="tarjeta">
-      <form id="formulario-fibonacci" class="formulario">
-        <div class="label-fila">
-          <label for="cantidad" class="label">¿Cuántos números querés generar?</label>
-          <span class="rango-pista">de 1 a 90</span>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Serie de Fibonacci — Cuaderno interactivo</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="./styles.css" />
+    </head>
+    <body>
+        <div class="fondo-decoracion" aria-hidden="true">
+            <div class="luz luz-1"></div>
+            <div class="luz luz-2"></div>
+            <svg class="espiral-fondo" viewBox="0 0 220 140" fill="none">
+                <path
+                    d="M135 85 A5 5 0 0 0 130 90 A5 5 0 0 0 135 95 A10 10 0 0 0 145 85 A15 15 0 0 0 130 70 A25 25 0 0 0 105 95 A40 40 0 0 0 145 135 A65 65 0 0 0 210 70 A105 105 0 0 0 105 -35"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-dasharray="4 5"
+                />
+            </svg>
         </div>
 
-        <div class="fila-entrada">
-          <input
-            type="number"
-            id="cantidad"
-            name="cantidad"
-            min="1"
-            max="90"
-            placeholder="Ej: 10"
-            required
-          >
-          <button type="submit" class="boton boton-primario">Generar serie</button>
-          <button type="button" id="boton-limpiar" class="boton boton-secundario">Limpiar</button>
-        </div>
-
-        <div class="deslizador-bloque">
-          <input
-            type="range"
-            id="deslizador-cantidad"
-            min="1"
-            max="90"
-            value="10"
-            aria-label="Seleccionar cantidad con deslizador"
-          >
-          <div class="deslizador-marcas" aria-hidden="true">
-            <span>1</span>
-            <span>30</span>
-            <span>60</span>
-            <span>90</span>
-          </div>
-        </div>
-
-        <div class="atajos">
-          <span>Probá rápido:</span>
-          <button type="button" class="boton-atajo" data-valor="5">5</button>
-          <button type="button" class="boton-atajo" data-valor="10">10</button>
-          <button type="button" class="boton-atajo" data-valor="15">15</button>
-          <button type="button" class="boton-atajo" data-valor="25">25</button>
-          <button type="button" class="boton-atajo" data-valor="50">50</button>
-        </div>
-      </form>
-
-      <div id="mensaje-error" class="mensaje-error oculto" role="alert"></div>
-
-      <!-- Estado inicial cálido antes de generar -->
-      <div id="estado-inicial" class="estado-inicial">
-        <p>Elegí una cantidad o tocá alguno de los atajos de arriba para ver la secuencia y su espiral áurea cobrar vida.</p>
-      </div>
-
-      <section id="seccion-resultado" class="resultado oculto">
-        <div class="resultado-header">
-          <h2 id="titulo-resultado">Resultado</h2>
-          <div class="acciones-resultado">
-            <button type="button" id="boton-vista" class="boton boton-accion">Vista lista</button>
-            <button type="button" id="boton-copiar" class="boton boton-accion">Copiar</button>
-            <button type="button" id="boton-descargar" class="boton boton-accion">Descargar .txt</button>
-          </div>
-        </div>
-
-        <div class="resumen">
-          <div class="resumen-dato">
-            <span class="resumen-label">Cantidad</span>
-            <strong id="resumen-cantidad">-</strong>
-          </div>
-          <div class="resumen-dato">
-            <span class="resumen-label">Último número</span>
-            <strong id="resumen-ultimo">-</strong>
-          </div>
-          <div class="resumen-dato">
-            <span class="resumen-label">Suma total</span>
-            <strong id="resumen-suma">-</strong>
-          </div>
-          <div class="resumen-dato resumen-phi">
-            <span class="resumen-label">Razón áurea (φ)</span>
-            <strong id="resumen-phi">-</strong>
-          </div>
-        </div>
-
-        <!-- Visualización interactiva de la Espiral Áurea -->
-        <div id="bloque-espiral" class="bloque-espiral oculto">
-          <div class="espiral-cabecera">
-            <div>
-              <h3>Espiral áurea</h3>
-              <p id="espiral-subtitulo" class="espiral-subtitulo">Cada cuadrado tiene el tamaño de un término de la serie.</p>
+        <main class="contenedor">
+            <div class="barra-superior">
+                <button
+                    type="button"
+                    id="boton-tema"
+                    class="boton-tema"
+                    aria-label="Cambiar modo de luz"
+                >
+                    <span id="tema-icono" aria-hidden="true">🌙</span>
+                    <span id="tema-texto">Modo noche</span>
+                </button>
             </div>
-            <div class="espiral-controles">
-              <div id="espiral-nav" class="espiral-nav oculto">
-                <button type="button" id="boton-espiral-prev" class="boton-suave" aria-label="Ver términos anteriores">‹ Anterior</button>
-                <button type="button" id="boton-espiral-next" class="boton-suave" aria-label="Ver términos siguientes">Siguiente ›</button>
-              </div>
-              <button type="button" id="boton-espiral" class="boton-suave">Ocultar</button>
-            </div>
-          </div>
-          <div id="espiral-contenedor" class="espiral-contenedor">
-            <svg id="svg-espiral" class="svg-espiral" role="img" aria-label="Espiral áurea formada por cuadrados de Fibonacci"></svg>
-          </div>
-        </div>
 
-        <!-- Panel interactivo que explica cómo nació el número seleccionado -->
-        <div id="detalle-numero" class="detalle-numero">
-          <span class="detalle-icono" aria-hidden="true">✦</span>
-          <span id="detalle-texto">Hacé clic en cualquier número de abajo para ver qué dos términos lo formaron.</span>
-        </div>
+            <header class="encabezado">
+                <div class="emblema-espiral" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <rect
+                            x="6"
+                            y="10"
+                            width="36"
+                            height="28"
+                            rx="6"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            opacity="0.35"
+                        />
+                        <path
+                            d="M27 25 A2 2 0 0 0 25 27 A2 2 0 0 0 27 29 A4 4 0 0 0 31 25 A6 6 0 0 0 25 19 A10 10 0 0 0 15 29 A16 16 0 0 0 31 45"
+                            transform="translate(-1 -6) scale(0.85)"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </div>
+                <h1>Serie de Fibonacci</h1>
+            </header>
 
-        <div id="lista-numeros" class="lista-numeros"></div>
-      </section>
-    </section>
+            <section class="tarjeta">
+                <form id="formulario-fibonacci" class="formulario">
+                    <div class="label-fila">
+                        <label for="cantidad" class="label"
+                            >¿Cuántos números querés generar?</label
+                        >
+                        <span class="rango-pista">de 1 a 90</span>
+                    </div>
 
-    <footer class="pie">
-      Copyright © 2026 Julian
-    </footer>
-  </main>
+                    <div class="fila-entrada">
+                        <input
+                            type="number"
+                            id="cantidad"
+                            name="cantidad"
+                            min="1"
+                            max="90"
+                            placeholder="Ej: 10"
+                            required
+                        />
+                        <button type="submit" class="boton boton-primario">
+                            Generar serie
+                        </button>
+                        <button
+                            type="button"
+                            id="boton-limpiar"
+                            class="boton boton-secundario"
+                        >
+                            Limpiar
+                        </button>
+                    </div>
 
-  <script src="./fibonacci.js"></script>
-  <script src="./app.js"></script>
-</body>
+                    <div class="deslizador-bloque">
+                        <input
+                            type="range"
+                            id="deslizador-cantidad"
+                            min="1"
+                            max="90"
+                            value="10"
+                            aria-label="Seleccionar cantidad con deslizador"
+                        />
+                        <div class="deslizador-marcas" aria-hidden="true">
+                            <span>1</span>
+                            <span>30</span>
+                            <span>60</span>
+                            <span>90</span>
+                        </div>
+                    </div>
+
+                    <div class="atajos">
+                        <span>Probá rápido:</span>
+                        <button
+                            type="button"
+                            class="boton-atajo"
+                            data-valor="5"
+                        >
+                            5
+                        </button>
+                        <button
+                            type="button"
+                            class="boton-atajo"
+                            data-valor="10"
+                        >
+                            10
+                        </button>
+                        <button
+                            type="button"
+                            class="boton-atajo"
+                            data-valor="15"
+                        >
+                            15
+                        </button>
+                        <button
+                            type="button"
+                            class="boton-atajo"
+                            data-valor="25"
+                        >
+                            25
+                        </button>
+                        <button
+                            type="button"
+                            class="boton-atajo"
+                            data-valor="50"
+                        >
+                            50
+                        </button>
+                    </div>
+                </form>
+
+                <div
+                    id="mensaje-error"
+                    class="mensaje-error oculto"
+                    role="alert"
+                ></div>
+
+                <!-- Estado inicial cálido antes de generar -->
+                <div id="estado-inicial" class="estado-inicial">
+                    <p>
+                        Elegí una cantidad o tocá alguno de los atajos de arriba
+                        para ver la secuencia y su espiral áurea cobrar vida.
+                    </p>
+                </div>
+
+                <section id="seccion-resultado" class="resultado oculto">
+                    <div class="resultado-header">
+                        <h2 id="titulo-resultado">Resultado</h2>
+                        <div class="acciones-resultado">
+                            <button
+                                type="button"
+                                id="boton-vista"
+                                class="boton boton-accion"
+                            >
+                                Vista lista
+                            </button>
+                            <button
+                                type="button"
+                                id="boton-copiar"
+                                class="boton boton-accion"
+                            >
+                                Copiar
+                            </button>
+                            <button
+                                type="button"
+                                id="boton-descargar"
+                                class="boton boton-accion"
+                            >
+                                Descargar .txt
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="resumen">
+                        <div class="resumen-dato">
+                            <span class="resumen-label">Cantidad</span>
+                            <strong id="resumen-cantidad">-</strong>
+                        </div>
+                        <div class="resumen-dato">
+                            <span class="resumen-label">Último número</span>
+                            <strong id="resumen-ultimo">-</strong>
+                        </div>
+                        <div class="resumen-dato">
+                            <span class="resumen-label">Suma total</span>
+                            <strong id="resumen-suma">-</strong>
+                        </div>
+                        <div class="resumen-dato resumen-phi">
+                            <span class="resumen-label">Razón áurea (φ)</span>
+                            <strong id="resumen-phi">-</strong>
+                        </div>
+                    </div>
+
+                    <div id="bloque-espiral" class="bloque-espiral oculto">
+                        <div class="espiral-cabecera">
+                            <div>
+                                <h3>Espiral áurea</h3>
+                                <p
+                                    id="espiral-subtitulo"
+                                    class="espiral-subtitulo"
+                                >
+                                    Cada cuadrado tiene el tamaño de un término
+                                    de la serie.
+                                </p>
+                            </div>
+                            <div class="espiral-controles">
+                                <div
+                                    id="espiral-nav"
+                                    class="espiral-nav oculto"
+                                >
+                                    <button
+                                        type="button"
+                                        id="boton-espiral-prev"
+                                        class="boton-suave"
+                                        aria-label="Ver términos anteriores"
+                                    >
+                                        ‹ Anterior
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="boton-espiral-next"
+                                        class="boton-suave"
+                                        aria-label="Ver términos siguientes"
+                                    >
+                                        Siguiente ›
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    id="boton-espiral"
+                                    class="boton-suave"
+                                >
+                                    Ocultar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="espiral-contenedor" class="espiral-contenedor">
+                            <svg
+                                id="svg-espiral"
+                                class="svg-espiral"
+                                role="img"
+                                aria-label="Espiral áurea formada por cuadrados de Fibonacci"
+                            ></svg>
+                        </div>
+                    </div>
+
+                    <div id="detalle-numero" class="detalle-numero">
+                        <span class="detalle-icono" aria-hidden="true">✦</span>
+                        <span id="detalle-texto"
+                            >Hacé clic en cualquier número de abajo para ver qué
+                            dos términos lo formaron.</span
+                        >
+                    </div>
+
+                    <div id="lista-numeros" class="lista-numeros"></div>
+                </section>
+            </section>
+
+            <footer class="pie">Copyright © 2026 Julian</footer>
+        </main>
+
+        <script src="./fibonacci.js"></script>
+        <script src="./app.js"></script>
+    </body>
 </html>
