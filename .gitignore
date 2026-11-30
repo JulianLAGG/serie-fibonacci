@@ -1,0 +1,11 @@
+# Archivos de entorno y claves
+.env
+.env.*
+*.key
+*.pem
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
