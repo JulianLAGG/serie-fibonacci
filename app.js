@@ -24,32 +24,37 @@ const listaNumeros = document.getElementById("lista-numeros");
 const bloqueEspiral = document.getElementById("bloque-espiral");
 const espiralContenedor = document.getElementById("espiral-contenedor");
 const espiralSubtitulo = document.getElementById("espiral-subtitulo");
+const espiralNav = document.getElementById("espiral-nav");
+const botonEspiralPrev = document.getElementById("boton-espiral-prev");
+const botonEspiralNext = document.getElementById("boton-espiral-next");
 const botonEspiral = document.getElementById("boton-espiral");
 const svgEspiral = document.getElementById("svg-espiral");
 
 const detalleTexto = document.getElementById("detalle-texto");
-const textoDato = document.getElementById("texto-dato");
-const botonOtroDato = document.getElementById("boton-otro-dato");
+
+const MAX_CUADRADOS_ESPIRAL = 11;
+const PASO_ESPIRAL = 3;
 
 let ultimaSerie = [];
 let ultimaSuma = "0";
 let temporizadores = [];
 let espiralVisible = true;
-let indiceDatoActual = -1;
-
-const DATOS_CURIOSOS = [
-  "En los girasoles, las semillas suelen ordenarse en espirales cuyos conteos son números seguidos de Fibonacci, como 34 y 55, aprovechando mejor el espacio.",
-  "Al dividir un número de Fibonacci por el anterior, el resultado se acerca cada vez más al número áureo φ (1.61803398...), símbolo clásico de proporción.",
-  "Leonardo de Pisa, conocido como Fibonacci, popularizó esta secuencia en el año 1202 en su libro 'Liber Abaci' al estudiar cómo crecería una población ideal de conejos.",
-  "Muchas flores tienen una cantidad de pétalos que pertenece a la serie: los lirios suelen tener 3, las flores de duraznero 5, las delphinium 8 y las margaritas 13, 21 o 34.",
-  "Las piñas de pino y las escamas de un ananá forman hélices en dos sentidos que casi siempre coinciden con pares consecutivos de Fibonacci (como 8 y 13).",
-  "La suma de los primeros N números de Fibonacci siempre es igual al término N+2 menos 1. ¡Podés comprobarlo mirando el resumen de arriba!",
-  "Si dibujás cuadrados con lados 1, 1, 2, 3, 5, 8... y unís sus esquinas con cuartos de círculo, aparece una espiral logarítmica muy parecida a la de ciertas conchas marinas."
-];
+let espiralInicio = 1;
+let indiceSeleccionado = null;
 
 // Formatea enteros grandes en texto con separador de miles sin perder precisión
 function formatearNumero(valorTexto) {
   return String(valorTexto).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// Etiqueta compacta para que números muy grandes entren cómodos dentro de cada cuadrado
+function formatearEtiquetaCuadrado(valorTexto) {
+  const texto = String(valorTexto);
+  if (texto.length <= 6) {
+    return formatearNumero(texto);
+  }
+  const exponente = texto.length - 1;
+  return texto[0] + "," + texto.slice(1, 3) + "e" + exponente;
 }
 
 // Calcula la razón áurea F(n) / F(n-1) usando BigInt para no perder precisión
@@ -106,20 +111,6 @@ botonTema.addEventListener("click", function () {
   guardarTema(nuevoTema);
 });
 
-// --- Datos curiosos ---
-function mostrarSiguienteDato() {
-  let siguiente;
-  do {
-    siguiente = Math.floor(Math.random() * DATOS_CURIOSOS.length);
-  } while (siguiente === indiceDatoActual && DATOS_CURIOSOS.length > 1);
-
-  indiceDatoActual = siguiente;
-  textoDato.textContent = DATOS_CURIOSOS[indiceDatoActual];
-}
-
-mostrarSiguienteDato();
-botonOtroDato.addEventListener("click", mostrarSiguienteDato);
-
 // --- Sincronización entre input numérico y deslizador ---
 inputCantidad.addEventListener("input", function () {
   const valor = parseInt(inputCantidad.value, 10);
@@ -167,11 +158,14 @@ botonLimpiar.addEventListener("click", function () {
   deslizadorCantidad.value = "10";
   ultimaSerie = [];
   ultimaSuma = "0";
+  espiralInicio = 1;
+  indiceSeleccionado = null;
   ocultarError();
   seccionResultado.classList.add("oculto");
   estadoInicial.classList.remove("oculto");
   listaNumeros.innerHTML = "";
   svgEspiral.innerHTML = "";
+  espiralNav.classList.add("oculto");
   detalleTexto.textContent = "Hacé clic en cualquier número de abajo para ver qué dos términos lo formaron.";
   inputCantidad.focus();
 });
@@ -187,6 +181,18 @@ botonEspiral.addEventListener("click", function () {
   espiralVisible = !espiralVisible;
   espiralContenedor.classList.toggle("oculto", !espiralVisible);
   botonEspiral.textContent = espiralVisible ? "Ocultar" : "Mostrar";
+});
+
+// Controles para recorrer términos más grandes en la espiral
+botonEspiralPrev.addEventListener("click", function () {
+  if (ultimaSerie.length < 3) return;
+  dibujarEspiralAurea(ultimaSerie, Math.max(1, espiralInicio - PASO_ESPIRAL));
+});
+
+botonEspiralNext.addEventListener("click", function () {
+  if (ultimaSerie.length < 3) return;
+  const maxInicio = Math.max(1, ultimaSerie.length - MAX_CUADRADOS_ESPIRAL);
+  dibujarEspiralAurea(ultimaSerie, Math.min(maxInicio, espiralInicio + PASO_ESPIRAL));
 });
 
 // Copia texto al portapapeles con respaldo compatible con apertura local (file://)
@@ -292,17 +298,33 @@ function generarFibonacci(valorEntrada) {
   }
 }
 
+function actualizarResaltadoEspiral() {
+  const cuadrados = svgEspiral.querySelectorAll(".cuadrado-fib");
+  cuadrados.forEach(function (el) {
+    el.classList.toggle("activo", Number(el.getAttribute("data-indice")) === indiceSeleccionado);
+  });
+}
+
 // Resalta un término y los dos términos anteriores que lo sumaron
 function seleccionarIndice(indice) {
+  indiceSeleccionado = indice;
+
   const tarjetas = listaNumeros.querySelectorAll(".item-numero");
   tarjetas.forEach(function (el) {
     el.classList.remove("seleccionado", "sumando-a", "sumando-b");
   });
 
-  const cuadrados = svgEspiral.querySelectorAll(".cuadrado-fib");
-  cuadrados.forEach(function (el) {
-    el.classList.toggle("activo", Number(el.getAttribute("data-indice")) === indice);
-  });
+  // Si el término seleccionado está fuera de la ventana actual de la espiral, la movemos para mostrarlo
+  if (indice >= 1 && ultimaSerie.length >= 3) {
+    const espiralFinActual = Math.min(ultimaSerie.length - 1, espiralInicio + MAX_CUADRADOS_ESPIRAL - 1);
+    if (indice < espiralInicio || indice > espiralFinActual) {
+      const maxInicio = Math.max(1, ultimaSerie.length - MAX_CUADRADOS_ESPIRAL);
+      const nuevoInicio = Math.max(1, Math.min(maxInicio, indice - MAX_CUADRADOS_ESPIRAL + 1));
+      dibujarEspiralAurea(ultimaSerie, nuevoInicio);
+    }
+  }
+
+  actualizarResaltadoEspiral();
 
   const tarjetaActual = listaNumeros.querySelector('.item-numero[data-indice="' + indice + '"]');
   if (tarjetaActual) {
@@ -331,28 +353,39 @@ function seleccionarIndice(indice) {
     "<code class='sumando-b'>#" + indice + " (" + valB + ")</code>.";
 }
 
-// Dibuja los cuadrados y la espiral áurea en SVG para los primeros términos no nulos
-function dibujarEspiralAurea(numeros) {
-  // Tomamos términos desde índice 1 (saltando el 0 inicial), hasta 9 cuadrados para mantener buena proporción
-  const maxCuadrados = 9;
-  const terminos = [];
-  for (let i = 1; i < numeros.length && terminos.length < maxCuadrados; i++) {
-    terminos.push({ indiceOriginal: i, valor: Number(numeros[i]) });
-  }
-
-  if (terminos.length < 2) {
+// Dibuja los cuadrados y la espiral áurea en SVG (con ventana deslizable para recorrer hasta el término #90)
+function dibujarEspiralAurea(numeros, inicioDeseado) {
+  if (numeros.length < 3) {
     bloqueEspiral.classList.add("oculto");
+    espiralNav.classList.add("oculto");
     svgEspiral.innerHTML = "";
     return;
   }
 
+  const maxInicio = Math.max(1, numeros.length - MAX_CUADRADOS_ESPIRAL);
+  const inicio = Math.max(1, Math.min(inicioDeseado || 1, maxInicio));
+  const fin = Math.min(numeros.length - 1, inicio + MAX_CUADRADOS_ESPIRAL - 1);
+  espiralInicio = inicio;
+
   bloqueEspiral.classList.remove("oculto");
-  if (numeros.length - 1 > maxCuadrados) {
+
+  const necesitaNavegacion = numeros.length - 1 > MAX_CUADRADOS_ESPIRAL;
+  espiralNav.classList.toggle("oculto", !necesitaNavegacion);
+  botonEspiralPrev.disabled = inicio <= 1;
+  botonEspiralNext.disabled = fin >= numeros.length - 1;
+
+  if (necesitaNavegacion) {
     espiralSubtitulo.textContent =
-      "Mostrando los primeros " + maxCuadrados + " cuadrados (del #2 al #" + (maxCuadrados + 1) + "); los siguientes crecen demasiado rápido para el cuaderno.";
+      "Mostrando del #" + (inicio + 1) + " al #" + (fin + 1) + " de " + numeros.length + ". Usá Anterior / Siguiente o tocá cualquier número de abajo.";
   } else {
     espiralSubtitulo.textContent =
-      "Cada cuadrado tiene el tamaño exacto de un término. Hacé clic en uno para inspeccionarlo.";
+      "Cada cuadrado tiene el tamaño exacto de un término (del #" + (inicio + 1) + " al #" + (fin + 1) + "). Hacé clic en uno para inspeccionarlo.";
+  }
+
+  // Normalizamos los lados usando BigInt para mantener precisión geométrica incluso en el término #90
+  const maxValor = BigInt(numeros[fin]);
+  function escalarLado(valorTexto) {
+    return Number((BigInt(valorTexto) * 1000000n) / maxValor) / 1000;
   }
 
   const colores = ["var(--sq-1)", "var(--sq-2)", "var(--sq-3)", "var(--sq-4)"];
@@ -362,54 +395,71 @@ function dibujarEspiralAurea(numeros) {
   let minY = 0;
   let maxX = 0;
   let maxY = 0;
+  let bloquePrevios = null;
+
+  // Si la ventana no arranca en #2, resumimos los términos anteriores en un rectángulo áureo exacto
+  if (inicio > 1) {
+    const dirPrimero = (inicio - 1) % 4;
+    const ladoActual = escalarLado(numeros[inicio]);
+    const ladoAnterior = escalarLado(numeros[inicio - 1]);
+
+    if (dirPrimero === 1 || dirPrimero === 3) {
+      maxX = ladoActual;
+      maxY = ladoAnterior;
+    } else {
+      maxX = ladoAnterior;
+      maxY = ladoActual;
+    }
+
+    bloquePrevios = { x: 0, y: 0, w: maxX, h: maxY };
+  }
 
   // Ubicamos cada cuadrado en espiral antihoraria (abajo, derecha, arriba, izquierda)
-  terminos.forEach(function (termino, i) {
-    const s = termino.valor;
+  for (let k = inicio; k <= fin; k++) {
+    const s = escalarLado(numeros[k]);
+    const dir = (k - 1) % 4;
     let x = 0;
     let y = 0;
 
-    if (i === 0) {
+    if (k === 1) {
       x = 0;
       y = 0;
       minX = 0;
       minY = 0;
       maxX = s;
       maxY = s;
+    } else if (dir === 1) {
+      // Abajo
+      x = minX;
+      y = maxY;
+      maxY += s;
+    } else if (dir === 2) {
+      // Derecha
+      x = maxX;
+      y = minY;
+      maxX += s;
+    } else if (dir === 3) {
+      // Arriba
+      x = minX;
+      y = minY - s;
+      minY -= s;
     } else {
-      const dir = i % 4;
-      if (dir === 1) {
-        // Abajo
-        x = minX;
-        y = maxY;
-        maxY += s;
-      } else if (dir === 2) {
-        // Derecha
-        x = maxX;
-        y = minY;
-        maxX += s;
-      } else if (dir === 3) {
-        // Arriba
-        x = minX;
-        y = minY - s;
-        minY -= s;
-      } else {
-        // Izquierda
-        x = minX - s;
-        y = minY;
-        minX -= s;
-      }
+      // Izquierda
+      x = minX - s;
+      y = minY;
+      minX -= s;
     }
 
     cuadrados.push({
       x: x,
       y: y,
       s: s,
-      dir: i % 4,
-      indiceOriginal: termino.indiceOriginal,
-      color: colores[i % colores.length]
+      dir: dir,
+      indiceOriginal: k,
+      valorTexto: numeros[k],
+      color: colores[(k - 1) % colores.length]
     });
-  });
+  }
 
   const ancho = maxX - minX;
   const alto = maxY - minY;
@@ -423,6 +473,26 @@ function dibujarEspiralAurea(numeros) {
 
   const ns = "http://www.w3.org/2000/svg";
   const grupoCuadrados = document.createElementNS(ns, "g");
+
+  if (bloquePrevios) {
+    const rectPrev = document.createElementNS(ns, "rect");
+    rectPrev.setAttribute("x", bloquePrevios.x);
+    rectPrev.setAttribute("y", bloquePrevios.y);
+    rectPrev.setAttribute("width", bloquePrevios.w);
+    rectPrev.setAttribute("height", bloquePrevios.h);
+    rectPrev.setAttribute("class", "cuadrado-previos");
+
+    const tituloPrev = document.createElementNS(ns, "title");
+    tituloPrev.textContent = "Términos anteriores (#2 a #" + inicio + "). Hacé clic para retroceder.";
+    rectPrev.appendChild(tituloPrev);
+
+    rectPrev.addEventListener("click", function () {
+      dibujarEspiralAurea(ultimaSerie, Math.max(1, espiralInicio - PASO_ESPIRAL));
+    });
+
+    grupoCuadrados.appendChild(rectPrev);
+  }
+
   const caminoPartes = [];
 
   cuadrados.forEach(function (c, i) {
@@ -436,7 +506,7 @@ function dibujarEspiralAurea(numeros) {
     rect.setAttribute("data-indice", c.indiceOriginal);
 
     const tituloSvg = document.createElementNS(ns, "title");
-    tituloSvg.textContent = "#" + (c.indiceOriginal + 1) + ": " + c.s;
+    tituloSvg.textContent = "#" + (c.indiceOriginal + 1) + ": " + formatearNumero(c.valorTexto);
     rect.appendChild(tituloSvg);
 
     rect.addEventListener("click", function () {
@@ -446,15 +516,19 @@ function dibujarEspiralAurea(numeros) {
     grupoCuadrados.appendChild(rect);
 
     // Etiqueta numérica solo si el cuadrado es suficientemente grande en relación al total
-    if (c.s / Math.max(ancho, alto) >= 0.08) {
+    if (c.s / Math.max(ancho, alto) >= 0.085) {
+      const textoEtiqueta = formatearEtiquetaCuadrado(c.valorTexto);
+      const tamBase = Math.max(c.s * 0.27, Math.max(ancho, alto) * 0.022);
+      const tamAjustado = Math.min(tamBase, (c.s * 1.35) / Math.max(textoEtiqueta.length, 2));
+
       const etiqueta = document.createElementNS(ns, "text");
       etiqueta.setAttribute("x", c.x + c.s / 2);
       etiqueta.setAttribute("y", c.y + c.s / 2);
       etiqueta.setAttribute("text-anchor", "middle");
       etiqueta.setAttribute("dominant-baseline", "central");
-      etiqueta.setAttribute("font-size", Math.max(c.s * 0.28, Math.max(ancho, alto) * 0.025));
+      etiqueta.setAttribute("font-size", tamAjustado);
       etiqueta.setAttribute("class", "etiqueta-cuadrado");
-      etiqueta.textContent = c.s;
+      etiqueta.textContent = textoEtiqueta;
       grupoCuadrados.appendChild(etiqueta);
     }
 
@@ -499,12 +573,15 @@ function dibujarEspiralAurea(numeros) {
   const longitud = espiral.getTotalLength();
   espiral.style.strokeDasharray = longitud;
   espiral.style.strokeDashoffset = longitud;
+
+  actualizarResaltadoEspiral();
 }
 
 function mostrarResultado(numeros, suma) {
   cancelarAnimacion();
   ultimaSerie = numeros;
   ultimaSuma = suma;
+  indiceSeleccionado = null;
   listaNumeros.innerHTML = "";
   estadoInicial.classList.add("oculto");
   seccionResultado.classList.remove("oculto");
@@ -518,7 +595,7 @@ function mostrarResultado(numeros, suma) {
 
   detalleTexto.textContent = "Hacé clic en cualquier número de abajo para ver qué dos términos lo formaron.";
 
-  dibujarEspiralAurea(numeros);
+  dibujarEspiralAurea(numeros, 1);
 
   // Ajustamos el ritmo según la cantidad para que se sienta fluido y no demasiado lento
   let pausaMs = 95;

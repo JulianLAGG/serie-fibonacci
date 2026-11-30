@@ -21,10 +21,6 @@
 
   <main class="contenedor">
     <div class="barra-superior">
-      <span class="etiqueta-estado">
-        <span class="punto-vivo" aria-hidden="true"></span>
-        100% en JavaScript
-      </span>
       <button type="button" id="boton-tema" class="boton-tema" aria-label="Cambiar modo de luz">
         <span id="tema-icono" aria-hidden="true">🌙</span>
         <span id="tema-texto">Modo noche</span>
@@ -39,10 +35,6 @@
         </svg>
       </div>
       <h1>Serie de Fibonacci</h1>
-      <p class="descripcion">
-        Un rincón tranquilo para explorar cómo cada número nace de la suma de los dos anteriores:
-        <span class="secuencia-ejemplo">0, 1, 1, 2, 3, 5, 8...</span>
-      </p>
     </header>
 
     <section class="tarjeta">
@@ -136,7 +128,13 @@
               <h3>Espiral áurea</h3>
               <p id="espiral-subtitulo" class="espiral-subtitulo">Cada cuadrado tiene el tamaño de un término de la serie.</p>
             </div>
-            <button type="button" id="boton-espiral" class="boton-suave">Ocultar</button>
+            <div class="espiral-controles">
+              <div id="espiral-nav" class="espiral-nav oculto">
+                <button type="button" id="boton-espiral-prev" class="boton-suave" aria-label="Ver términos anteriores">‹ Anterior</button>
+                <button type="button" id="boton-espiral-next" class="boton-suave" aria-label="Ver términos siguientes">Siguiente ›</button>
+              </div>
+              <button type="button" id="boton-espiral" class="boton-suave">Ocultar</button>
+            </div>
           </div>
           <div id="espiral-contenedor" class="espiral-contenedor">
             <svg id="svg-espiral" class="svg-espiral" role="img" aria-label="Espiral áurea formada por cuadrados de Fibonacci"></svg>
@@ -153,17 +151,8 @@
       </section>
     </section>
 
-    <!-- Tarjetita cálida de dato curioso -->
-    <aside class="nota-curiosa" aria-label="Dato curioso sobre Fibonacci">
-      <div class="nota-contenido">
-        <span class="nota-etiqueta">Dato curioso</span>
-        <p id="texto-dato"></p>
-      </div>
-      <button type="button" id="boton-otro-dato" class="boton-suave">Otro dato</button>
-    </aside>
-
     <footer class="pie">
-      Calculado en vivo con JavaScript · Hecho para disfrutar los números con calma
+      Copyright © 2026 Julian
     </footer>
   </main>
 
